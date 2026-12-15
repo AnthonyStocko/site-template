@@ -1,0 +1,16 @@
+---
+// Page introuvable, servie par GitHub Pages à toute adresse inconnue. Indexable (pas de noindex) : Lighthouse SEO
+// la contrôle comme les autres pages ; pas d'adresse canonique.
+import Base from "../layouts/Base.astro";
+import { lien } from "../lib/lien.mjs";
+---
+
+<Base titre="Page introuvable" description="Cette page n'existe pas ou a été déplacée. Retrouvez l'accueil du site." canonique={false}>
+  <article class="section">
+    <div class="conteneur texte">
+      <h1>Page introuvable</h1>
+      <p>Cette page n'existe pas ou a été déplacée.</p>
+      <p><a href={lien("")}>Revenir à l'accueil du site</a></p>
+    </div>
+  </article>
+</Base>

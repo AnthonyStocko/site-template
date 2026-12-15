@@ -1,0 +1,17 @@
+---
+// Lien de contact (mailto: ou réseau social), jamais de formulaire.
+import Icone from "./Icone.astro";
+
+interface Props {
+  url: string;
+  libelle?: string;
+}
+const { url, libelle } = Astro.props;
+const courriel = url.startsWith("mailto:");
+const texte = libelle ?? (courriel ? "Écrire un courriel" : "Nous contacter");
+---
+
+<a class="lien-contact" href={url}>
+  <Icone nom={courriel ? "courriel" : "lien"} />
+  <span>{texte}</span>
+</a>

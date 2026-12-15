@@ -1,0 +1,78 @@
+---
+// Mise en page commune : langue, métadonnées, lien d'évitement, en-tête, contenu principal, pied de page.
+import "../styles/global.css";
+import LienContact from "../components/LienContact.astro";
+import { lireSite } from "../lib/site.mjs";
+import { lien } from "../lib/lien.mjs";
+// Polices préchargées (mêmes fichiers que global.css) : elles arrivent avant le premier affichage, sans décalage
+// de mise en page (CLS) à l'échange de police. À changer avec les polices de la charte.
+import police400 from "@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url";
+import police700 from "@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2?url";
+
+interface Props {
+  titre: string;
+  description: string;
+  // Faux pour la page 404 : pas d'adresse canonique (elle est servie à toute adresse inconnue).
+  canonique?: boolean;
+}
+const { titre, description, canonique = true } = Astro.props;
+const site = await lireSite();
+const titreComplet = titre === site.nom ? titre : `${titre} · ${site.nom}`;
+// Adresse canonique seulement pour le site publié (SITE_URL donnée par le déploiement GitHub Pages).
+const urlCanonique = canonique && __SITE_PUBLIE__
+  ? new URL(Astro.url.pathname, Astro.site).href
+  : undefined;
+const courant = Astro.url.pathname.replace(/\/?$/, "/");
+const regleCharte = __REGLE_CHARTE__;
+const annee = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    {urlCanonique && <link rel="canonical" href={urlCanonique} />}
+    <link rel="preload" href={police400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={police700} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href={lien("favicon.svg")} />
+    <link rel="sitemap" type="application/xml" href={lien("sitemap.xml")} />
+    {regleCharte && <style is:inline set:html={regleCharte}></style>}
+  </head>
+  <body>
+    <a class="evitement" href="#contenu-principal">Aller au contenu</a>
+    <header class="entete">
+      <div class="conteneur entete__interieur">
+        <a class="entete__nom" href={lien("")}>{site.nom}</a>
+        {site.navigation.length > 1 && (
+          <nav aria-label="Navigation principale">
+            <ul class="navigation">
+              {site.navigation.map((n) => (
+                <li>
+                  <a href={n.href} aria-current={n.href === courant ? "page" : undefined}>{n.libelle}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+    </header>
+    <main id="contenu-principal" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="pied">
+      <div class="conteneur pied__interieur">
+        {site.contact && <LienContact url={site.contact} libelle={site.contactLibelle} />}
+        <nav aria-label="Informations légales">
+          <ul class="pied__liens">
+            <li><a href={lien("mentions-legales/")}>Mentions légales</a></li>
+            <li><a href={lien("confidentialite/")}>Confidentialité</a></li>
+          </ul>
+        </nav>
+        <p class="pied__note">© {annee} {site.nom} · sans cookie ni traceur</p>
+      </div>
+    </footer>
+  </body>
+</html>

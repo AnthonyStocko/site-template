@@ -1,0 +1,28 @@
+---
+// Accueil : textes/accueil.md (titre en h1), puis chaque texte-section par ordre croissant (titre en h2).
+// Identifiants préfixés (« section-… », « titre-… ») : ils ne heurtent pas les ancres des intertitres Markdown.
+import { render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { lireSite } from "../lib/site.mjs";
+
+const { accueil, sections } = await lireSite();
+const { Content: Introduction } = await render(accueil);
+const rendus = await Promise.all(sections.map(async (s) => ({ s, Content: (await render(s)).Content })));
+---
+
+<Base titre={accueil.data.titre} description={accueil.data.description}>
+  <section class="bandeau" aria-labelledby="titre-accueil">
+    <div class="conteneur texte">
+      <h1 id="titre-accueil">{accueil.data.titre}</h1>
+      <Introduction />
+    </div>
+  </section>
+  {rendus.map(({ s, Content }) => (
+    <section class="section" id={`section-${s.id}`} aria-labelledby={`titre-${s.id}`}>
+      <div class="conteneur texte">
+        <h2 id={`titre-${s.id}`}>{s.data.titre}</h2>
+        <Content />
+      </div>
+    </section>
+  ))}
+</Base>

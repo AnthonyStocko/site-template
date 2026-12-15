@@ -1,0 +1,22 @@
+{
+  "name": "site-template",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "astro": "^7.5.1"
+  },
+  "description": "Gabarit des sites vitrines (Astro, statique, GitHub Pages)",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node --test \"tests/*.test.mjs\"",
+    "preview": "astro preview",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "astro": "astro"
+  }
+}

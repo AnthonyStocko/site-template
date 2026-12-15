@@ -1,0 +1,35 @@
+---
+// Confidentialité : aucun cookie, aucun traceur, aucune donnée collectée par le site.
+import Base from "../layouts/Base.astro";
+import { lireSite } from "../lib/site.mjs";
+
+const { nom } = await lireSite();
+---
+
+<Base titre="Confidentialité" description={`Politique de confidentialité du site ${nom} : aucun cookie, aucun traceur, aucune donnée collectée.`}>
+  <article class="section">
+    <div class="conteneur texte">
+      <h1>Confidentialité</h1>
+
+      <h2>Aucune donnée collectée</h2>
+      <p>
+        Ce site ne collecte aucune donnée personnelle. Il ne dépose aucun cookie, n'utilise aucun traceur ni outil de
+        mesure d'audience, et ne contient aucun formulaire. Il ne charge aucune ressource d'un autre site : polices,
+        icônes et images sont servies par le site lui-même.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Le contact passe par un lien (adresse électronique ou réseau social). En l'utilisant, vous écrivez depuis votre
+        propre messagerie ou depuis ce réseau, selon ses propres conditions ; ce site n'enregistre rien.
+      </p>
+
+      <h2>Hébergement</h2>
+      <p>
+        Le site est hébergé par GitHub Pages (GitHub, Inc.). Comme tout hébergeur, GitHub peut enregistrer des
+        journaux techniques, dont l'adresse IP des visiteurs, pour assurer la sécurité du service : voir la
+        <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a>.
+      </p>
+    </div>
+  </article>
+</Base>
