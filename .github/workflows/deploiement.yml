@@ -1,0 +1,80 @@
+# Socle des sites vitrines, posé par l'agent chef (agent-manager, gabarit_site/) : ne pas modifier ici.
+# Déploiement sur GitHub Pages à chaque fusion sur main. Le gabarit lui-même n'est pas déployé.
+name: Déploiement
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    if: github.event.repository.name != 'site-template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      present: ${{ steps.site.outputs.present }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Site présent ?
+        id: site
+        run: |
+          if [ -f package.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Pas encore de package.json : rien à déployer."
+          fi
+
+      - name: Adresse GitHub Pages
+        id: pages
+        if: steps.site.outputs.present == 'true'
+        uses: actions/configure-pages@v5
+
+      - uses: actions/setup-node@v4
+        if: steps.site.outputs.present == 'true'
+        with:
+          node-version: 22
+
+      - name: Installation
+        if: steps.site.outputs.present == 'true'
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+
+      - name: Captures de l'application (facultatif)
+        if: steps.site.outputs.present == 'true'
+        run: npm run captures --if-present
+
+      - name: Construction
+        if: steps.site.outputs.present == 'true'
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.site.outputs.present == 'true'
+        with:
+          path: dist
+
+  deployer:
+    needs: construire
+    if: needs.construire.outputs.present == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - name: Mise en ligne
+        id: deploiement
+        uses: actions/deploy-pages@v4
