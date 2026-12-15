@@ -1,0 +1,54 @@
+# Socle des sites vitrines, posé par l'agent chef (agent-manager, gabarit_site/) : ne pas modifier ici.
+# Construction, liens internes et Lighthouse CI (seuils dans lighthouserc.json), à chaque pull request et sur main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Site présent ?
+        id: site
+        run: |
+          if [ -f package.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Pas encore de package.json : rien à construire."
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.site.outputs.present == 'true'
+        with:
+          node-version: 22
+
+      - name: Installation
+        if: steps.site.outputs.present == 'true'
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+
+      - name: Captures de l'application (facultatif)
+        if: steps.site.outputs.present == 'true'
+        run: npm run captures --if-present
+
+      - name: Construction
+        if: steps.site.outputs.present == 'true'
+        run: npm run build
+
+      - name: Liens internes
+        if: steps.site.outputs.present == 'true'
+        run: npx --yes linkinator@6 ./dist --recurse --skip "^(?!http://localhost)" --verbosity error
+
+      - name: Lighthouse CI
+        if: steps.site.outputs.present == 'true'
+        run: npx --yes @lhci/cli@0.14 autorun --collect.staticDistDir=./dist
