@@ -1,0 +1,13 @@
+# Construction et dépendances
+dist/
+node_modules/
+.astro/
+
+# Rapports locaux de Lighthouse CI
+.lighthouseci/
+.lighthouseci-rapport/
+
+# Environnement local
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,16 @@
+---
+// Icônes SVG originales du gabarit (tracés simples dessinés pour lui, sans ressource tierce), décoratives :
+// le texte du lien porte le sens, l'icône est masquée aux lecteurs d'écran.
+interface Props {
+  nom: "courriel" | "lien";
+}
+const { nom } = Astro.props;
+const traces = {
+  courriel: "M3 6h18v12H3z M3 6l9 7 9-7",
+  lien: "M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6",
+};
+---
+
+<svg class="icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+  <path d={traces[nom]} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>

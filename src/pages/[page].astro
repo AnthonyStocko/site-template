@@ -1,0 +1,23 @@
+---
+// Pages à part entière : un texte de textes/ avec « page: true » devient /<nom-du-fichier>/.
+import { render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { lireSite } from "../lib/site.mjs";
+
+export async function getStaticPaths() {
+  const { pages } = await lireSite();
+  return pages.map((texte) => ({ params: { page: texte.id }, props: { texte } }));
+}
+
+const { texte } = Astro.props;
+const { Content } = await render(texte);
+---
+
+<Base titre={texte.data.titre} description={texte.data.description}>
+  <article class="section">
+    <div class="conteneur texte">
+      <h1>{texte.data.titre}</h1>
+      <Content />
+    </div>
+  </article>
+</Base>
